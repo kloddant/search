@@ -2,15 +2,83 @@
 
 A lightweight, privacy-first, local semantic search tool. Unlike traditional keyword search, this tool uses vector embeddings to understand the *meaning* of your files, allowing you to find documents based on concepts rather than exact word matches.
 
-## Features
-- **Semantic Retrieval:** Find files based on intent (e.g., searching for "financials" will find "Budget_2023.txt").
-- **Local & Private:** No data ever leaves your machine. Everything is processed locally.
-- **Hybrid Indexing:** Indexes the full content of text files and the filenames of binary files.
-- **OS Agnostic:** Works on Windows, macOS, and Linux.
-- **Resource Optimized:** Automatically detects CPU cores and RAM to optimize batch sizes and threading for maximum performance.
-- **Low Overhead:** Uses a lean CPU-based vector index (FAISS) and lazy-loads AI models to save memory.
+---
 
-## Installation (For Developers)
+## 🚀 Quick Start (For End Users)
+
+If you alread have the `search.exe` file, follow these simple steps to get started.
+
+### 1. Setup
+1. Create a new folder anywhere on your computer.
+2. Place the `search.exe` file inside that folder.
+3. Create a new text file in that same folder and name it `env.json`.
+4. Open `env.json` in Notepad and paste the following, changing the paths to the folders you want to search:
+```json
+{
+	"directories": [
+		"C:/Users/YourName/Documents",
+		"D:/MyProjects"
+	],
+	"exclusions": [
+		".git",
+		"node_modules",
+		"venv",
+		"__pycache__"
+	],
+	"extensions": ["txt", "md", "py", "js", "html", "css", "json", "yaml", "xml", "csv"],
+	"model_path": "search_model",
+	"model_name": "all-MiniL-L6-v2"
+}
+```
+
+### 2. Index Your Files
+Before you can search, the tool must "read" your files.
+1. Open a Command Prompt or PowerShell window in your folder.
+2. Run the following command:
+   ```powershell
+   .\search.exe --action=index
+   ```
+3. Wait for the progress bar to finish. The tool is now monitoring your folders for any changes in real-time. You can close the window after it starts monitoring if you do not care about updating the index dynamically.
+
+### 3. Search
+To find something, simply run the executable followed by your search terms in quotes:
+```powershell
+.\search.exe "that project about the reports"
+.\search.exe "budget 2024"
+.\search.exe "index"
+```
+
+---
+
+## ⚙️ Running as a Windows Service (Advanced)
+
+If you want the indexer to start automatically when your computer boots and run silently in the background, you can use **NSSM (Non-Sucking Service Manager)**.
+
+### 1. Install NSSM
+1. Download NSSM from [nssm.cc](https://nssm.cc/download).
+2. Extract the `nssm.exe` (choose the version matching your system, e.g., `win64`) and place it in the same folder as `search.exe`.
+
+### 2. Create the Service
+1. Open PowerShell as **Administrator**.
+2. Navigate to your folder and run:
+   ```powershell
+   .\nssm.exe install semsearch
+   ```
+3. A GUI window will pop up. Configure the following:
+   - **Path:** Browse to and select `search.exe`.
+   - **Startup directory:** This should automatically be the folder containing the `.exe`.
+   - **Arguments:** `--action=index`
+4. Click **Install service**.
+
+### 3. Manage the Service
+- **To start the service:** `.\nssm.exe start semsearch`
+- **To stop the service:** `.\nssm.exe stop semsearch`
+- **To remove the service:** `.\nssm.exe remove semsearch`
+- You can also manage the service via the standard Windows **Services** app (`services.msc`).
+
+---
+
+## 🛠 Installation (For Developers)
 
 ### 1. Prerequisites
 - Python 3.10+
@@ -44,8 +112,6 @@ pyinstaller --onefile --collect-all sentence_transformers --collect-all faiss_cp
 - **The `env.json` file is NOT bundled into the executable.** The end-user must create their own `env.json` in the same folder as the `.exe` to configure their search paths and exclusions.
 
 ## Configuration (`env.json`)
-
-The tool requires an `env.json` file in the same directory as the executable/script.
 
 ### Example Configuration
 ```json
@@ -88,11 +154,11 @@ The tool uses `sentence-transformers`. You can change the `model_name` in `env.j
 
 | Model Name | Size | Quality | Best Use Case |
 | :--- | :--- | :--- | :--- |
-| `all-MiniL-L6-v2` | Tiny | Good | **Recommended.** Extremely fast, low RAM usage. |
+| `all-MiniLM-L6-v2` | Tiny | Good | **Recommended.** Extremely fast, low RAM usage. |
 | `all-mpnet-base-v2` | Medium | Great | Higher accuracy, slower, more RAM. |
 | `paraphrase-multilingual-MiniLM-L12-v2` | Small | Good | Use this if your files are in multiple languages. |
 
-## Usage
+## Usage (CLI)
 
 ### 1. Download the Model
 Before running for the first time, download the model to your local cache:
