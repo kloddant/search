@@ -1,0 +1,9 @@
+.*
+env.json
+*.pyc
+build/
+dist/
+!.gitignore
+*.spec
+notes.txt
+*_model
